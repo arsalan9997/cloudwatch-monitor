@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">MA<span>◆</span></div><div><div class="brand-name">MUDASSIR ARSALAN</div><div class="brand-sub">LIVE SERVER MONITORING DASHBOARD</div></div></div>
+  <div class="top-meta"><span class="live-dot"></span><span>LIVE TELEMETRY</span><span class="divider-v"></span><span id="clock">--:--:--</span><form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="logout">LOG OUT ↗</button></form></div>
+</header>
+<main class="shell">
+  <section class="intro"><div><div class="eyebrow">AWS / EC2 OBSERVABILITY</div><h1>Infrastructure <span>Command Center</span></h1><p>Real-time host telemetry · CloudWatch intelligence · system health</p></div><div class="refresh-pill"><i></i> AUTO REFRESH <b>2 SEC</b></div></section>
+  <section class="status-strip panel">
+    <div class="status-main"><span class="status-orb" id="statusOrb"></span><div><small>INSTANCE STATUS</small><strong id="serverStatus">CONNECTING</strong></div></div>
+    <div class="strip-item"><small>HOSTNAME</small><strong id="hostname">—</strong></div>
+    <div class="strip-item"><small>PLATFORM</small><strong id="platform">—</strong></div>
+    <div class="strip-item"><small>LAST SYNC</small><strong id="lastSync">—</strong></div>
+    <div class="strip-item"><small>REGION</small><strong id="region">—</strong></div>
+  </section>
+  <section class="dashboard-grid">
+    <aside class="column left-column">
+      <article class="panel panel-pad">
+        <div class="panel-head"><div><span class="eyebrow">01 / TRAFFIC</span><h2>Network Traffic</h2></div><span class="live-tag">● LIVE</span></div>
+        <div class="traffic-values"><div><small>INBOUND</small><strong id="rxRate">—</strong><em>↓ RX / SEC</em></div><div><small>OUTBOUND</small><strong id="txRate">—</strong><em>↑ TX / SEC</em></div></div>
+        <div class="chart-wrap small-chart"><canvas id="networkChart"></canvas></div>
+        <div class="chart-legend"><span><i class="cyan"></i> INBOUND</span><span><i class="blue"></i> OUTBOUND</span></div>
+      </article>
+      <article class="panel panel-pad activity-panel">
+        <div class="panel-head"><div><span class="eyebrow">02 / SYSTEM</span><h2>Activity Overview</h2></div><span class="subtle">LIVE TELEMETRY</span></div>
+        <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+        <div class="mini-stats"><div><small>LOAD AVG (1M)</small><b id="loadAvg">—</b></div><div><small>CPU CORES</small><b id="cores">—</b></div></div>
+      </article>
+    </aside>
+    <section class="column center-column">
+      <article class="panel panel-pad core-panel">
+        <div class="panel-head"><div><span class="eyebrow">03 / COMPUTE</span><h2>Resource Utilization</h2></div><span class="live-tag">● STREAMING</span></div>
+        <div class="gauges">
+          <div class="gauge-card"><div class="gauge" id="cpuGauge" style="--value:0"><div class="gauge-inner"><strong id="cpuValue">—%</strong><small>CPU LOAD</small></div></div><div class="gauge-caption">PROCESSOR <span id="cpuState">NOMINAL</span></div></div>
+          <div class="gauge-card"><div class="gauge memory-gauge" id="ramGauge" style="--value:0"><div class="gauge-inner"><strong id="ramValue">—%</strong><small>MEMORY</small></div></div><div class="gauge-caption">RAM USAGE <span id="ramState">NOMINAL</span></div></div>
+        </div>
+        <div class="resource-lines">
+          <div class="resource-head"><span>MEMORY CAPACITY</span><b id="ramDetail">—</b></div><div class="progress"><i id="ramBar"></i></div>
+          <div class="resource-head"><span>ROOT DISK USAGE</span><b id="diskDetail">—</b></div><div class="progress disk-progress"><i id="diskBar"></i></div>
+        </div>
+      </article>
+      <article class="panel panel-pad">
+        <div class="panel-head"><div><span class="eyebrow">04 / STORAGE</span><h2>Disk Capacity</h2></div><span class="subtle">ROOT FILESYSTEM</span></div>
+        <div class="disk-summary"><div><strong id="diskPercent">—%</strong><small>UTILIZED</small></div><div class="disk-numbers"><span>USED <b id="diskUsed">—</b></span><span>FREE <b id="diskFree">—</b></span><span>TOTAL <b id="diskTotal">—</b></span></div></div>
+        <div class="chart-wrap disk-chart"><canvas id="diskChart"></canvas></div>
+      </article>
+    </section>
+    <aside class="column right-column">
+      <article class="panel uptime-panel">
+        <span class="eyebrow">05 / AVAILABILITY</span><h2>Server Uptime</h2>
+        <div class="uptime-ring"><div><strong id="uptimePercent">100.0%</strong><small>HOST ONLINE</small></div></div>
+        <div class="uptime-detail"><small>TIME SINCE BOOT</small><strong id="uptimeText">—</strong></div>
+      </article>
+      <article class="panel panel-pad">
+        <div class="panel-head"><div><span class="eyebrow">06 / LATENCY</span><h2>Response Time</h2></div><span class="subtle">APP API</span></div>
+        <div class="response-number"><strong id="responseTime">—</strong><small>MS</small></div>
+        <div class="chart-wrap response-chart"><canvas id="responseChart"></canvas></div>
+      </article>
+      <article class="panel panel-pad alerts-panel">
+        <div class="panel-head"><div><span class="eyebrow">07 / SECURITY</span><h2>System Alerts</h2></div><span class="alert-count" id="alertCount">0 ACTIVE</span></div>
+        <div id="alertsList" class="alerts-list">
+          <div class="alert-row"><span class="alert-icon">◇</span><div><b>Waiting for telemetry</b><small>Checking host health…</small></div><span class="alert-state">—</span></div>
+        </div>
+      </article>
+    </aside>
+  </section>
+  <section class="bottom-grid">
+    <article class="panel panel-pad">
+      <div class="panel-head"><div><span class="eyebrow">08 / AWS INTEGRATION</span><h2>CloudWatch Intelligence</h2></div><span class="subtle" id="cwStatus">CHECKING</span></div>
+      <div class="cloudwatch-grid" id="cloudwatchMetrics"><div class="cw-metric"><small>CPU UTILIZATION</small><b>—</b></div><div class="cw-metric"><small>NETWORK IN</small><b>—</b></div><div class="cw-metric"><small>NETWORK OUT</small><b>—</b></div><div class="cw-metric"><small>STATUS CHECK</small><b>—</b></div></div>
+      <p class="cw-note" id="cwNote">CloudWatch metrics require an attached EC2 instance role with read-only monitoring permissions.</p>
+      <div id="cwAlarms" class="cw-alarms"></div>
+    </article>
+    <article class="panel panel-pad test-panel">
+      <div class="panel-head"><div><span class="eyebrow">09 / DIAGNOSTICS</span><h2>CPU Load Test</h2></div><span class="subtle">BOUNDED TEST</span></div>
+      <p>Run a controlled CPU diagnostic on this EC2 host. One worker, capped duty cycle, automatic timeout.</p>
+      <label for="testDuration">TEST DURATION</label><select id="testDuration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds (maximum)</option></select>
+      <div class="test-actions"><button id="startTest" class="primary-btn">▶ START CPU LOAD</button><button id="stopTest" class="stop-btn" disabled>■ STOP CPU LOAD</button></div>
+      <div class="test-status" id="testStatus">DIAGNOSTIC IDLE · MAX 60 SEC</div>
+    </article>
+  </section>
+  <footer><span>© MUDASSIR ARSALAN</span><span>EC2 LIVE SERVER MONITORING · SECURE TELEMETRY</span><span id="connectionState">● INITIALIZING</span></footer>
+</main>
+</body></html>
